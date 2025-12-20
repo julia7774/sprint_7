@@ -1,13 +1,11 @@
 import allure
-import pytest
 
-import utils
 from client import ScooterClient
 
 
 class TestOrderList:
     @allure.title("Проверка получения списка заказов")
-    def test(self):
+    def test_success(self):
         with allure.step("Отправить GET запрос на получение списка заказов"):
             response = ScooterClient.order_list(None, None, None, None)
 

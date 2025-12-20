@@ -18,7 +18,7 @@ class TestOrderCreate:
             ([], "-"),
         ]
     )
-    def test(self, color, step):
+    def test_success(self, color, step):
         with allure.step(f"Отправить POST запрос на создание заказа, предпочитаемые цвета: {step}"):
             response = ScooterClient.order_create(
                 firstName=utils.generate_name(),

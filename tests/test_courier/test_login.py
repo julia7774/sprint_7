@@ -7,7 +7,7 @@ from client import ScooterClient
 
 class TestCourierLogin:
     @allure.title("Проверка авторизации курьера")
-    def test(self, courier):
+    def test_success(self, courier):
         login, password = courier
 
         with allure.step("Отправить POST запрос на авторизацию курьера"):
@@ -18,11 +18,11 @@ class TestCourierLogin:
 
     @allure.title("Проверка авторизации без указания обязательных полей")
     @pytest.mark.parametrize(
-        "use_login, use_password, step",
+        "login, password, step",
         [
-            (True, False, "пароль"),
-            (False, True, "логин"),
-            (False, False, "логин, пароль")
+            (utils.generate_login(), None, "пароль"),
+            (None, utils.generate_password(), "логин"),
+            (None, None, "логин, пароль")
         ],
         ids=[
             "login",
@@ -30,38 +30,35 @@ class TestCourierLogin:
             "empty"
         ],
     )
-    def test_missing(self, courier, use_login, use_password, step):
-        login, password = courier
-
+    def test_missing_fields(self, login, password, step):
         with allure.step(f"Отправить POST запрос на авторизацию курьера без указания: {step}"):
-            response = ScooterClient.courier_login(login if use_login else None, password if use_password else None)
+            response = ScooterClient.courier_login(login, password)
 
-        if response.status_code == 504:
-            pytest.skip("Некорректная работа API")
-        else:
-            assert response.status_code == 400
-            assert response.json() == {
-                "code": 400,
-                "message": "Недостаточно данных для входа"
-            }
+        assert response.status_code == 400, f"Некорректная работа API, код ответа {response.status_code}"
+        assert response.json() == {
+            "code": 400,
+            "message": "Недостаточно данных для входа"
+        }
 
-    @allure.title("Проверка авторизации с невалидными данными")
-    @pytest.mark.parametrize(
-        "fake_login, fake_password, step",
-        [
-            (True, False, "логин"),
-            (False, True, "пароль")
-        ],
-        ids=[
-            "login",
-            "password"
-        ],
-    )
-    def test_invalid(self, courier, fake_login, fake_password, step):
-        login, password = courier
+    @allure.title("Проверка авторизации с невалидным логином")
+    def test_invalid_login(self, courier):
+        _, password = courier
 
-        with allure.step(f"Отправить POST запрос на авторизацию курьера с указанием невалидного поля: {step}"):
-            response = ScooterClient.courier_login(utils.generate_login() if fake_login else login, utils.generate_password() if fake_password else password)
+        with allure.step(f"Отправить POST запрос на авторизацию курьера с указанием невалидного логина"):
+            response = ScooterClient.courier_login(utils.generate_login(), password)
+
+        assert response.status_code == 404
+        assert response.json() == {
+            "code": 404,
+            "message": "Учетная запись не найдена"
+        }
+
+    @allure.title("Проверка авторизации с невалидным паролем")
+    def test_invalid_password(self, courier):
+        login, _ = courier
+
+        with allure.step(f"Отправить POST запрос на авторизацию курьера с указанием невалидного пароля"):
+            response = ScooterClient.courier_login(login, utils.generate_password())
 
         assert response.status_code == 404
         assert response.json() == {

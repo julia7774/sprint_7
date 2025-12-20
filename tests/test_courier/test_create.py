@@ -7,7 +7,7 @@ from client import ScooterClient
 
 class TestCourierCreate:
     @allure.title("Проверка создания курьера")
-    def test(self):
+    def test_success(self, courier_delete):
         login = utils.generate_login()
         password = utils.generate_password()
         firstName = utils.generate_name()
@@ -17,19 +17,10 @@ class TestCourierCreate:
 
         assert response.status_code == 201
         assert response.json() == {"ok": True}
-
-        with allure.step("Отправить POST запрос на авторизацию созданного курьера"):
-            response = ScooterClient.courier_login(login, password)
-            if response.status_code != 200:
-                pytest.fail("Ошибка авторизации тестового курьера")
-
-        with allure.step("Отправить DELETE запрос на удаление созданного курьера"):
-            response = ScooterClient.courier_delete(response.json()["id"])
-            if response.status_code != 200:
-                pytest.fail("Ошибка удаления тестового курьера")
+        courier_delete(login, password)
 
     @allure.title("Проверка создания курьера без указания имени")
-    def test_without_first_name(self):
+    def test_without_first_name(self, courier_delete):
         login = utils.generate_login()
         password = utils.generate_password()
 
@@ -38,6 +29,7 @@ class TestCourierCreate:
 
         assert response.status_code == 201
         assert response.json() == {"ok": True}
+        courier_delete(login, password)
 
     @allure.title("Проверка создания курьера без указания обязательных полей")
     @pytest.mark.parametrize(
