@@ -1,0 +1,14 @@
+import allure
+
+from client import ScooterClient
+
+
+class TestOrderList:
+    @allure.title("Проверка получения списка заказов")
+    def test_success(self):
+        with allure.step("Отправить GET запрос на получение списка заказов"):
+            response = ScooterClient.order_list({})
+
+        assert response.status_code == 200
+        assert "orders" in response.json()
+        assert isinstance(response.json()["orders"], list)
