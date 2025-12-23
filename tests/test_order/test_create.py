@@ -1,5 +1,3 @@
-from datetime import date
-
 import allure
 import pytest
 
@@ -21,15 +19,17 @@ class TestOrderCreate:
     def test_success(self, color, step):
         with allure.step(f"Отправить POST запрос на создание заказа, предпочитаемые цвета: {step}"):
             response = ScooterClient.order_create(
-                firstName=utils.generate_name(),
-                lastName=utils.generate_surname(),
-                address=utils.generate_address(),
-                metroStation=utils.generate_metro(),
-                phone=utils.generate_phone(),
-                rentTime=utils.generate_rent_time(),
-                deliveryDate=utils.generate_delivery_time().isoformat(),
-                comment=utils.generate_comment(),
-                color=color
+                {
+                    "firstName": utils.generate_name(),
+                    "lastName": utils.generate_surname(),
+                    "address": utils.generate_address(),
+                    "metroStation": utils.generate_metro(),
+                    "phone": utils.generate_phone(),
+                    "rentTime": utils.generate_rent_time(),
+                    "deliveryDate": utils.generate_delivery_time().isoformat(),
+                    "comment": utils.generate_comment(),
+                    "color": color
+                }
             )
 
         assert response.status_code == 201

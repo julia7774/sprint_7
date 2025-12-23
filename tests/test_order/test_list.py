@@ -7,7 +7,7 @@ class TestOrderList:
     @allure.title("Проверка получения списка заказов")
     def test_success(self):
         with allure.step("Отправить GET запрос на получение списка заказов"):
-            response = ScooterClient.order_list(None, None, None, None)
+            response = ScooterClient.order_list({})
 
         assert response.status_code == 200
         assert "orders" in response.json()
